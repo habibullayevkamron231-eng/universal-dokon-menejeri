@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+worker-dist/
+.vite/
+.wrangler/
+.freebuff/
+
+# local env / secrets
+.dev.vars
+.env
+.env.*
+!.env.example
+android/keystore/
+android/.gradle/
+android/build/
+android/app/build/
+android/assets/www/
+*.jks
+*.keystore
+keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# other projects kept in the same workspace (not part of this repo)
+telegram-yordamchi/
+game/
+poster/
