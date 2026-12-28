@@ -17,7 +17,6 @@ android/keystore/
 android/.gradle/
 android/build/
 android/app/build/
-android/assets/www/
 *.jks
 *.keystore
 keystore.properties

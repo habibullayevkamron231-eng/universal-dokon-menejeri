@@ -39,6 +39,7 @@ const DELETE_ORDER = [
   'products', 'categories', 'branches', 'employees', 'settings',
 ];
 
+// Zaxira nusxa faqat bitta do'kon ma'lumotlarini oladi.
 export async function exportBackup(db: D1Database, storeId: string): Promise<Record<string, unknown>> {
   const data: Record<string, unknown[]> = {};
   for (const table of Object.keys(TABLE_COLUMNS)) {
@@ -76,6 +77,7 @@ function insertStmts(
   if (!cols || rows.length === 0) return [];
   const placeholders = `(${cols.map(() => '?').join(',')})`;
   return rows.map((row) => {
+    // Tiklangan barcha yozuvlar joriy do'konga tegishli bo'ladi (eski boshqa do'kon zaxirasi ham).
     const forced: Record<string, unknown> = table === 'settings' ? { ...row, id: storeId, storeId } : { ...row, storeId };
     return db
       .prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES ${placeholders}`)
@@ -95,6 +97,7 @@ export async function restoreBackup(
     throw new Error("Zaxira fayli formati mos emas.");
   }
   const rawData = obj.data as Record<string, unknown>;
+  // Boshqa do'konga tegishli eski xodim yozuvlari (agar mavjud bo'lsa) tashlab yuboriladi.
   const backupEmployees = asRows(rawData.employees).filter((e) => {
     const rowStore = e.storeId === undefined || e.storeId === null ? storeId : String(e.storeId);
     return rowStore === storeId;
@@ -104,10 +107,12 @@ export async function restoreBackup(
     (e) => e.role === 'admin' && !e.deletedAt && Number(e.isActive) === 1
   );
   if (!hasAdmin) {
+    // Hozirgi administrator zaxirada bo'lmasa ham, zaxirada boshqa administrator bo'lishi kerak.
     const adminInBackup = backupEmployees.find((e) => e.role === 'admin' && !e.deletedAt);
     if (!adminInBackup) {
       throw new Error("Zaxira nusxada faol administrator topilmadi. Tiklash bekor qilindi.");
     }
+    // Hozirgi administratorni har holda saqlab qolamiz.
   }
 
   const adminRaw = await db
@@ -128,6 +133,7 @@ export async function restoreBackup(
       },
     ];
   }
+  // Faqat bitta asosiy sozlamalar yozuvi bo'ladi.
   settings = [settings[0]];
 
   let branches = asRows(rawData.branches);
@@ -159,6 +165,7 @@ export async function restoreBackup(
       deletedAt: null,
     });
   }
+  // Zaxiradagi filial ID larini to'g'rilaymiz: filiallar jadvalida yo'q branchId asosiy filialga tushadi.
   const branchIds = new Set(branches.map((b) => String(b.id ?? '')));
   const data: Record<string, Record<string, unknown>[]> = {
     settings,
@@ -181,6 +188,7 @@ export async function restoreBackup(
     }
   }
 
+  // Faqat shu do'kon xodimlarining sessiyalari yopiladi; boshqa do'konlar sessiyasi tegilmaydi.
   await db
     .prepare(
       'DELETE FROM sessions WHERE employeeId <> ? AND employeeId IN (SELECT id FROM employees WHERE storeId = ?)'

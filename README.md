@@ -25,7 +25,7 @@ React + Vite (PWA) frontend va Cloudflare Workers + D1 backend bitta loyihada.
 | Frontend | React 19, TypeScript, Vite 8, React Router 7, IndexedDB (`idb`), `qrcode`, `jspdf`, `@zxing/browser` |
 | Backend | Cloudflare Workers, Hono, Cloudflare D1 (SQLite), Cron Triggers |
 | PWA | Service Worker, Web App Manifest |
-| Android | WebView wrapper (`android/`), Gradle bilan APK yig'iladi |
+| Android | Capacitor-ga o'xshash WebView wrapper (`android/`), Gradle bilan APK yig'iladi |
 
 ## Loyiha tuzilishi
 

@@ -70,6 +70,7 @@ export async function seedDemoData(
   }
   const now = new Date().toISOString();
   const stmts: D1PreparedStatement[] = [];
+  // Namuna ID lari do'konlar to'qnashmasligi uchun do'kon id si bilan boshlanadi.
   const catIdOf = (baseId: string) => `${storeId}-${baseId}`;
 
   for (const c of DEMO_CATEGORIES) {

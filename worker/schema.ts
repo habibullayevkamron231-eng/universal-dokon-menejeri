@@ -1,13 +1,17 @@
 export const ADMIN_ID = 'emp-admin';
 
+// Asosiy (mavjud) do'kon identifikatori. Eski ma'lumotlar shu do'konga tegishli bo'ladi.
 export const MAIN_STORE_ID = 'store-main';
 
+// Har bir do'konning asosiy filiali shu formatda bo'ladi.
 export function mainBranchId(storeId: string): string {
   return `br-main-${storeId}`;
 }
 
 export const DEFAULT_BRANCH_NAME = 'Asosiy filial';
 
+// Boshlang'ich administrator: login "admin", parol "admin123".
+// Parol PBKDF2-SHA256 (100 000 marta) bilan xeshlangan.
 export const DEFAULT_ADMIN_HASH =
   'pbkdf2$100000$lsEFrbinNmzO1qcZUParwQ==$tSf4mGkLNs0PjaBBiZqadoikH7clA1CgryPE4+f0pR4=';
 
@@ -18,6 +22,8 @@ export const DEFAULT_SETTINGS = {
   receiptFooter: 'Xaridingiz uchun rahmat! Yana kelib turing.',
 };
 
+// sales jadvali chek raqamini do'kon ichida takrorlanmasligi uchun (storeId, receiptNo) indeksi ishlatiladi.
+// Shuning uchun receiptNo ustunida UNIQUE cheklovi yo'q.
 const SALES_COLUMNS = `
   id TEXT PRIMARY KEY,
   storeId TEXT NOT NULL DEFAULT 'store-main',
@@ -45,6 +51,7 @@ export function salesTableSql(name: string, ifNotExists = true): string {
   return `CREATE TABLE ${ifNotExists ? 'IF NOT EXISTS ' : ''}${name} (${SALES_COLUMNS})`;
 }
 
+// 1-qadam: faqat jadvallar (eski bazada ham xavfsiz bajariladi).
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS stores (
   id TEXT PRIMARY KEY,
@@ -233,6 +240,7 @@ CREATE TABLE IF NOT EXISTS integrations (
 );
 `;
 
+// 2-qadam: storeId ustunlari qo'shilgandan keyin yaratiladigan indekslar.
 export const INDEX_SQL = `
 CREATE INDEX IF NOT EXISTS idx_employees_store ON employees(storeId);
 CREATE INDEX IF NOT EXISTS idx_branches_store ON branches(storeId);
@@ -254,6 +262,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_products_barcode_active
 
 export const SEED_TIME = '2026-12-25T00:00:00.000Z';
 
+// Eski (bir do'konli) bazaga storeId ustunlarini qo'shish uchun jadvallar ro'yxati.
 export const STORE_SCOPED_TABLES = [
   'settings',
   'branches',
@@ -271,4 +280,5 @@ export const STORE_SCOPED_TABLES = [
   'auditLog',
 ];
 
+// Filial ustuni keyinroq qo'shilgan jadvallar.
 export const BRANCH_SCOPED_TABLES = ['sales', 'expenses', 'payments', 'stockMovements'];

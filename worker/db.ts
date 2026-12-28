@@ -40,6 +40,7 @@ function splitStatements(sql: string): string[] {
     .filter(Boolean);
 }
 
+// Eski bir do'konli bazani ko'p do'konli tuzilishga o'tkazadi.
 async function migrateOldSchema(db: D1Database): Promise<void> {
   for (const table of STORE_SCOPED_TABLES) {
     const info = await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>();
@@ -52,6 +53,7 @@ async function migrateOldSchema(db: D1Database): Promise<void> {
     }
   }
 
+  // Filial ustuni bo'lmagan eski jadvallarga branchId qo'shamiz.
   for (const table of BRANCH_SCOPED_TABLES) {
     const info = await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>();
     const cols = info.results ?? [];
@@ -61,6 +63,8 @@ async function migrateOldSchema(db: D1Database): Promise<void> {
     }
   }
 
+  // sales.receiptNo ustunidagi global UNIQUE cheklovini olib tashlaymiz:
+  // endi chek raqami faqat bitta do'kon ichida takrorlanmasligi kerak.
   const salesSql = await db
     .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'sales'")
     .first<{ sql: string }>();
@@ -81,6 +85,7 @@ async function migrateOldSchema(db: D1Database): Promise<void> {
     ]);
   }
 
+  // Eski, global unikal indekslarni (storeId siz) olib tashlaymiz; yangilari INDEX_SQL da yaratiladi.
   for (const idx of ['idx_categories_name_active', 'idx_products_barcode_active']) {
     const row = await db
       .prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND name = ?")
@@ -99,6 +104,7 @@ export async function ensureDb(db: D1Database): Promise<void> {
   await db.batch(splitStatements(INDEX_SQL).map((s) => db.prepare(s)));
 
   const settingsJson = JSON.stringify(DEFAULT_SETTINGS);
+  // Har bir do'kon uchun asosiy filial mavjud bo'lishini ta'minlaymiz.
   await db
     .prepare(
       `INSERT OR IGNORE INTO branches (id, storeId, name, address, phone, isActive, createdAt, updatedAt, deletedAt)
@@ -115,6 +121,7 @@ export async function ensureDb(db: D1Database): Promise<void> {
     db
       .prepare('INSERT OR IGNORE INTO stores (id, name, createdAt) VALUES (?, ?, ?)')
       .bind(MAIN_STORE_ID, DEFAULT_SETTINGS.storeName, SEED_TIME),
+    // Eski sozlamalar yozuvi id = 'main' edi; endi id do'kon id ga teng.
     db.prepare('UPDATE settings SET id = storeId WHERE id = ? AND storeId <> ?').bind('main', 'main'),
     db
       .prepare('INSERT OR IGNORE INTO settings (id, storeId, data, updatedAt) VALUES (?, ?, ?, ?)')
@@ -155,6 +162,7 @@ export async function ensureDb(db: D1Database): Promise<void> {
       )
       .bind(MAIN_STORE_ID, MAIN_STORE_ID, SEED_TIME, MAIN_STORE_ID, MAIN_STORE_ID),
   ]);
+  // Filiallar o'zgarishlar jurnaliga ham yoziladi (mijozlar sinxronlab olishi uchun).
   await db
     .prepare(
       `INSERT INTO changeLog (storeId, entity, entityId, updatedAt)
@@ -163,6 +171,7 @@ export async function ensureDb(db: D1Database): Promise<void> {
     )
     .run();
 
+  // 2.0 sxemasi: eski mijozlar filial va branchId ma'lumotlarini to'liq qayta olsin.
   const schemaVer = await db.prepare("SELECT value FROM meta WHERE key = 'schemaVersion'").first<{ value: string }>();
   if (schemaVer?.value !== '2') {
     const storeRows = await db.prepare('SELECT id FROM stores').all<{ id: string }>();
@@ -208,6 +217,7 @@ export function parseSettingsRow(row: Record<string, unknown> | null | undefined
   };
 }
 
+// Har bir do'konning o'z sinxronlash davri (epoch) bor.
 export async function getEpoch(db: D1Database, storeId: string): Promise<number> {
   const row = await db
     .prepare('SELECT value FROM meta WHERE key = ?')
@@ -231,6 +241,7 @@ export function logStmt(db: D1Database, storeId: string, entity: string, entityI
     .bind(storeId, entity, entityId, ts);
 }
 
+// Muhim amallar tarixi (audit log) uchun yozuv.
 export function auditStmt(
   db: D1Database,
   storeId: string,

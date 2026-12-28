@@ -1,6 +1,8 @@
 # API qo'llanmasi
 
-Barcha so'rovlar `/api` prefiksi bilan boshlanadi. Autentifikatsiya HttpOnly sessiya cookie'si orqali. O'zgartiruvchi so'rovlar uchun `X-CSRF-Token` sarlavhasi talab qilinadi (login/register javobida beriladi).
+Barcha so'rovlar `/api` prefiksi bilan boshlanadi. Autentifikatsiya HttpOnly
+sessiya cookie'si orqali amalga oshiriladi. O'zgartiruvchi so'rovlar uchun
+`X-CSRF-Token` sarlavhasi talab qilinadi (login/register javobida beriladi).
 
 ## Umumiy
 
@@ -30,7 +32,8 @@ Asosiy filial `br-main-<storeId>` ko'rinishida bo'ladi va o'chirilmaydi.
 | --- | --- | --- | --- |
 | GET | `/api/audit?limit=200&action=&userId=` | admin | Eng yangi harakatlar tarixi |
 
-Har bir muvaffaqiyatli sync amali `auditLog` jadvaliga yoziladi: xodim, amal turi, nishon, tafsilot va vaqt.
+Har bir muvaffaqiyatli sync amali `auditLog` jadvaliga yoziladi: xodim,
+amal turi, nishon, tafsilot va vaqt.
 
 ## Telegram
 
@@ -54,6 +57,11 @@ Har bir muvaffaqiyatli sync amali `auditLog` jadvaliga yoziladi: xodim, amal tur
 
 ## Sync amal turlari (`POST /api/ops`)
 
-`product`, `productDelete`, `category`, `categoryDelete`, `stockIn`, `stockOut`, `stocktake`, `barcode`, `sale`, `customer`, `customerDelete`, `employee`, `employeeDelete`, `expense`, `expenseDelete`, `payment`, `paymentDelete`, `settings`, `branch`, `branchDelete`, `changePassword`.
+`product`, `productDelete`, `category`, `categoryDelete`, `stockIn`, `stockOut`,
+`stocktake`, `barcode`, `sale`, `customer`, `customerDelete`, `employee`,
+`employeeDelete`, `expense`, `expenseDelete`, `payment`, `paymentDelete`,
+`settings`, `branch`, `branchDelete`, `changePassword`.
 
-Har bir amal `opId` (idempotentlik kaliti) bilan keladi; takroriy yuborishda amal qayta bajarilmaydi. Savdo, ombor, xarajat va to'lov amallari `branchId` ni oladi (bo'sh bo'lsa — asosiy filial yoki xodim filiali).
+Har bir amal `opId` (idempotentlik kaliti) bilan keladi; takroriy yuborishda
+amal qayta bajarilmaydi. Savdo, ombor, xarajat va to'lov amallari
+`branchId` ni oladi (bo'sh bo'lsa — asosiy filial yoki xodim filiali).

@@ -89,6 +89,7 @@ export async function createSession(db: D1Database, employeeId: string): Promise
     .prepare('INSERT INTO sessions (tokenHash, employeeId, expiresAt, createdAt) VALUES (?, ?, ?, ?)')
     .bind(tokenHash, employeeId, expires.toISOString(), now.toISOString())
     .run();
+  // Muddati o'tgan eski sessiyalarni tozalab turamiz.
   await db.prepare('DELETE FROM sessions WHERE expiresAt <= ?').bind(now.toISOString()).run();
   return token;
 }
