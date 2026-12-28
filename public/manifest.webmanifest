@@ -1,0 +1,13 @@
+{
+  "name": "Universal do'kon menejeri",
+  "short_name": "Do'kon menejeri",
+  "description": "Savdo, ombor va moliya boshqaruv tizimi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0b1f3a",
+  "lang": "uz",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
