@@ -1,0 +1,38 @@
+{
+  "name": "universal-dokon-menejeri",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Universal do'kon menejeri 2.0 — ko'p filialli, ko'p tilli, offline-first do'kon boshqaruv tizimi",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
+    "build:client": "vite build",
+    "build:worker": "esbuild worker/index.ts --bundle --format=esm --platform=browser --outfile=worker-dist/index.js --minify",
+    "build": "npm run build:client && npm run build:worker",
+    "start": "wrangler dev --port 3000 --ip 0.0.0.0 --local"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
+    "hono": "^5.0.5",
+    "idb": "^8.0.4",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.96.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}
