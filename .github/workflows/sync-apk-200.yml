@@ -1,0 +1,34 @@
+name: sync-apk-200
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-apk-200.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download 2.0.0 assets and source
+        run: |
+          set -euo pipefail
+          BASE="https://universal-dokon-menejeri-wjg5n1.freebuff.site"
+          mkdir -p public/downloads
+          curl -fsSL "$BASE/downloads/universal-dokon-menejeri-2.0.0.apk?x=$GITHUB_RUN_ID" -o public/downloads/universal-dokon-menejeri-2.0.0.apk
+          curl -fsSL "$BASE/downloads/universal-dokon-menejeri.apk?x=$GITHUB_RUN_ID" -o public/downloads/universal-dokon-menejeri.apk
+          curl -fsSL "$BASE/downloads/universal-dokon-menejeri-2.0-source.tar.gz?x=$GITHUB_RUN_ID" -o /tmp/udm-src.tar.gz
+          cp /tmp/udm-src.tar.gz public/downloads/universal-dokon-menejeri-2.0-source.tar.gz
+          tar xzf /tmp/udm-src.tar.gz -C .
+          sha256sum public/downloads/universal-dokon-menejeri-2.0.0.apk public/downloads/universal-dokon-menejeri-2.0-source.tar.gz
+          rm -f .github/workflows/sync-apk-200.yml
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo 'no changes'; else git commit -m "chore: sync 2.0 site sources, APK (versionCode 22) and source archive"; git push; fi
