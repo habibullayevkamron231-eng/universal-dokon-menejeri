@@ -6,6 +6,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Eski Android WebView (Chrome 83 va undan past) ham tushunadigan sintaksis.
+    target: 'es2019',
     chunkSizeWarningLimit: 1500,
   },
   server: {
