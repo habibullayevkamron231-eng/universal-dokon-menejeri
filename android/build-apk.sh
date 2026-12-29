@@ -11,7 +11,7 @@ BT="$SDK/build-tools/35.0.0"
 ANDROID_JAR="$SDK/platforms/android-35/android.jar"
 OUT="${OUT:-/tmp/android-build/out}"
 PKG="uz.universal.dokonmenejeri"
-VERSION_CODE="${VERSION_CODE:-22}"
+VERSION_CODE="${VERSION_CODE:-23}"
 VERSION_NAME="${VERSION_NAME:-2.0.0}"
 
 export JAVA_HOME

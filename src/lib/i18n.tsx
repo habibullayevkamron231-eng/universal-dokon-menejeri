@@ -405,6 +405,37 @@ const PATTERNS: PatternRule[] = [
   { re: /^Sizga ruxsat etilgan chegirma (.+)% dan oshib ketdi\.$/, ru: 'Превышена разрешённая скидка $1%.', en: 'You exceeded the allowed discount of $1%.' },
   { re: /^Omborda yetarli mahsulot yo'q\. Qoldiq: (.+)\.$/, ru: 'Недостаточно товара на складе. Остаток: $1.', en: 'Not enough stock. Available: $1.' },
   { re: /^Omborda yetarli mahsulot yo'q\. Mavjud qoldiq: (.+)\.$/, ru: 'Недостаточно товара на складе. Доступный остаток: $1.', en: 'Not enough stock. Available: $1.' },
+  { re: /^(\d+) ta savdo · (\d+) ta mahsulot$/, ru: '$1 продаж · $2 товаров', en: '$1 sales · $2 products' },
+  { re: /^(\d+) ta xil mahsulot · (\d+) ta$/, ru: '$1 видов · $2 шт.', en: '$1 items · $2' },
+  { re: /^(\d+) ta xarajat yozuvi$/, ru: '$1 расходов', en: '$1 expense records' },
+  { re: /^(\d+) ta xarajat$/, ru: '$1 расходов', en: '$1 expenses' },
+  { re: /^(\d+) xil mahsulot · (\d+) ta$/, ru: '$1 видов товаров · $2 шт.', en: '$1 products · $2' },
+  { re: /^(\d+) ta chek$/, ru: '$1 чеков', en: '$1 receipts' },
+  { re: /^(\d+) ta yozuv$/, ru: '$1 записей', en: '$1 records' },
+  { re: /^(\d+) ta filial$/, ru: '$1 филиалов', en: '$1 branches' },
+  { re: /^(\d+) ta sotilgan$/, ru: 'Продано: $1', en: '$1 sold' },
+  { re: /^(\d+) ta mahsulot tugagan$/, ru: 'Закончилось товаров: $1', en: '$1 products out of stock' },
+  { re: /^Yetarli · (.+)$/, ru: 'Достаточно · $1', en: 'In stock · $1' },
+  { re: /^Min: (.+)$/, ru: 'Мин.: $1', en: 'Min: $1' },
+  { re: /^Minimal: (.+)$/, ru: 'Минимальный: $1', en: 'Minimum: $1' },
+  { re: /^(\d+[\d\s.,]*) dona$/, ru: '$1 шт.', en: '$1 pcs' },
+  { re: /^(\d+(?:[.,]\d+)?)% gacha$/, ru: 'до $1%', en: 'up to $1%' },
+  { re: /^(\d+) xil$/, ru: 'Позиций: $1', en: 'Items: $1' },
+  { re: /^Xarajat \((.+)\)$/, ru: 'Расход ($1)', en: 'Expense ($1)' },
+  { re: /^Kirim \((.+)\)$/, ru: 'Приход ($1)', en: 'Inflow ($1)' },
+  { re: /^Chiqim \((.+)\)$/, ru: 'Расход ($1)', en: 'Outflow ($1)' },
+  { re: /^Jami \((\d+) ta\):$/, ru: 'Итого ($1 шт.):', en: 'Total ($1):' },
+  { re: /^Natijalar \((\d+) ta\):$/, ru: 'Результаты ($1 шт.):', en: 'Results ($1):' },
+  { re: /^Sof: (.+)$/, ru: 'Итого: $1', en: 'Net: $1' },
+  { re: /^Jami tushum: (.+)$/, ru: 'Общая выручка: $1', en: 'Total revenue: $1' },
+  { re: /^Savdo (.+)$/, ru: 'Продажа $1', en: 'Sale $1' },
+  { re: /^(.+) · Asosiy filial$/, ru: '$1 · Основной филиал', en: '$1 · Main branch' },
+  { re: /^Eng yangi 15 ta savdo ko'rsatildi\. Jami (\d+) ta savdo\.$/, ru: 'Показаны последние 15 продаж. Всего продаж: $1.', en: 'Showing the latest 15 sales. Total sales: $1.' },
+  { re: /^Chek (.+), summa (.+)$/, ru: 'Чек $1, сумма $2', en: 'Receipt $1, amount $2' },
+  { re: /^(.+) \(narx (\d+)\)$/, ru: '$1 (цена $2)', en: '$1 (price $2)' },
+  { re: /^(.+), rol: (.+)$/, ru: '$1, роль: $2', en: '$1, role: $2' },
+  { re: /^Do'kon nomi: (.+)$/, ru: 'Название магазина: $1', en: 'Store name: $1' },
+  { re: /^(.+): in (\d+)$/, ru: '$1: приход $2', en: '$1: in $2' },
 ];
 
 export function translateText(lang: Lang, raw: string): string {
@@ -419,9 +450,17 @@ export function translateText(lang: Lang, raw: string): string {
       const template = lang === 'ru' ? rule.ru : rule.en;
       return template.replace(/\$(\d)|\$&/g, (all, idx) => {
         if (all === '$&') return m[0];
-        return m[Number(idx)] ?? '';
+        const group = m[Number(idx)] ?? '';
+        // Guruh ichida ham tarjima bo'lishi mumkin (masalan: "1 ta savdo · 1 ta mahsulot").
+        return translateText(lang, group);
       });
     }
+  }
+  // Tinish belgilari va qavslarni ajratib, o'rtasini tarjima qilamiz: "Xarajat (" kabi bo'laklar uchun.
+  const pm = /^([^\p{L}\p{N}]+)?([\s\S]*?)([^\p{L}\p{N}]+)?$/u.exec(text);
+  if (pm && pm[2] && pm[2] !== text) {
+    const inner = translateText(lang, pm[2]);
+    if (inner !== pm[2]) return `${pm[1] ?? ''}${inner}${pm[3] ?? ''}`;
   }
   return raw;
 }

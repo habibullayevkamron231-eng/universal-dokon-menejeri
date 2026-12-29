@@ -166,6 +166,8 @@ app.get('/api/public/contact', async (c) => {
     }
   }
 
+  // Hech qanday aloqa sozlanmagan bo'lsa, ilova qo'llab-quvvatlash aloqasini ko'rsatamiz.
+  if (!contact) contact = '@HABIBULLAYEW_K';
   return c.json({ contact, storeName });
 });
 

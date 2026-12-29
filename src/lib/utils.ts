@@ -36,16 +36,18 @@ export function formatNumber(n: number): string {
 }
 
 export function formatMoney(n: number): string {
-  const suffix = currentLang === 'ru' ? 'сум' : currentLang === 'en' ? "so'm" : "so'm";
+  const suffix = currentLang === 'ru' ? 'сум' : currentLang === 'en' ? 'UZS' : "so'm";
   return `${intFmt.format(Math.round(Number(n) || 0))} ${suffix}`;
 }
 
 export function formatMoneyShort(n: number): string {
   const v = Number(n) || 0;
   const abs = Math.abs(v);
-  if (abs >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(abs >= 10_000_000_000 ? 0 : 1)} mlrd`;
-  if (abs >= 1_000_000) return `${(v / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)} mln`;
-  if (abs >= 10_000) return `${Math.round(v / 1000)} ming`;
+  const [big, mid, small] =
+    currentLang === 'ru' ? ['млрд', 'млн', 'тыс.'] : currentLang === 'en' ? ['B', 'M', 'k'] : ['mlrd', 'mln', 'ming'];
+  if (abs >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(abs >= 10_000_000_000 ? 0 : 1)} ${big}`;
+  if (abs >= 1_000_000) return `${(v / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)} ${mid}`;
+  if (abs >= 10_000) return `${Math.round(v / 1000)} ${small}`;
   return intFmt.format(Math.round(v));
 }
 

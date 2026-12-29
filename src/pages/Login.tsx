@@ -348,7 +348,13 @@ export function LoginPage() {
               <p className="login-help">
                 Login yoki parolni eslay olmayapsizmi? Administrator bilan bog'laning.
               </p>
-              {contact && (
+              <p className="login-help login-contact">
+                Aloqa uchun:{' '}
+                <a href="https://t.me/HABIBULLAYEW_K" target="_blank" rel="noopener noreferrer">
+                  <strong>@HABIBULLAYEW_K</strong>
+                </a>
+              </p>
+              {contact && contact !== '@HABIBULLAYEW_K' && (
                 <p className="login-help login-contact">
                   Administrator aloqasi:{' '}
                   {contactHref(contact) ? (

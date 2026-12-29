@@ -27,7 +27,7 @@ import { ApiError, api } from '../lib/auth';
 import { LANGS, useI18n } from '../lib/i18n';
 import { getLocalBackup, getMeta, listLocalBackups, saveLocalBackup, setMeta } from '../lib/localDb';
 import type { TelegramStatus } from '../types';
-import { downloadBlob, formatDateTime, localDateKey } from '../lib/utils';
+import { downloadBlob, formatDateTime, formatMoney, localDateKey } from '../lib/utils';
 import { PageHeader } from '../components/UI';
 
 export function SettingsPage() {
@@ -422,10 +422,10 @@ export function SettingsPage() {
                 {address.trim() && <span>{address.trim()}</span>}
                 {phone.trim() && <span>Tel: {phone.trim()}</span>}
                 <div className="receipt-mini-dash" />
-                <div className="receipt-mini-row"><span>Mahsulot x</span><span>15 000 so'm</span></div>
-                <div className="receipt-mini-row"><span>Mahsulot y</span><span>8 000 so'm</span></div>
+                <div className="receipt-mini-row"><span>Mahsulot x</span><span>{formatMoney(15000)}</span></div>
+                <div className="receipt-mini-row"><span>Mahsulot y</span><span>{formatMoney(8000)}</span></div>
                 <div className="receipt-mini-dash" />
-                <div className="receipt-mini-row total"><span>JAMI</span><span>23 000 so'm</span></div>
+                <div className="receipt-mini-row total"><span>JAMI</span><span>{formatMoney(23000)}</span></div>
                 <div className="receipt-mini-dash" />
                 <span className="receipt-mini-footer">{receiptFooter.trim() || "Xaridingiz uchun rahmat!"}</span>
               </div>
