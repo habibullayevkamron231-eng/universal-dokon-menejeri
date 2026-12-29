@@ -213,6 +213,7 @@ export function parseSettingsRow(row: Record<string, unknown> | null | undefined
     address: String(data.address ?? ''),
     phone: String(data.phone ?? ''),
     receiptFooter: String(data.receiptFooter ?? DEFAULT_SETTINGS.receiptFooter),
+    adminContact: String(data.adminContact ?? DEFAULT_SETTINGS.adminContact),
     updatedAt: String(row.updatedAt ?? SEED_TIME),
   };
 }

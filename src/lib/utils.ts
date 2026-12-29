@@ -78,74 +78,137 @@ export function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-export function localDateKey(value: string | number | Date): string {
+// Do'kon vaqt mintaqasi: Toshkent (UTC+5, yozgi vaqt o'tkazilmaydi).
+// Brauzer qaysi mintaqada bo'lishidan qat'i nazar, "bugun", chek sanasi va hisobot davrlari bir xil bo'ladi.
+export const SHOP_TZ_OFFSET_MS = 5 * 60 * 60 * 1000;
+
+export interface ShopDateParts {
+  y: number;
+  m: number; // 1..12
+  d: number;
+  weekday: number; // 0 = yakshanba
+  hours: number;
+  minutes: number;
+}
+
+/** Berilgan damni do'kon (Toshkent) vaqtida yil/oy/kun/soatga ajratadi. */
+export function shopParts(value: string | number | Date): ShopDateParts {
+  const d = new Date(toDate(value).getTime() + SHOP_TZ_OFFSET_MS);
+  return {
+    y: d.getUTCFullYear(),
+    m: d.getUTCMonth() + 1,
+    d: d.getUTCDate(),
+    weekday: d.getUTCDay(),
+    hours: d.getUTCHours(),
+    minutes: d.getUTCMinutes(),
+  };
+}
+
+function shopDate(y: number, m: number, d: number, hours = 0, minutes = 0, seconds = 0, ms = 0): Date {
+  return new Date(Date.UTC(y, m - 1, d, hours, minutes, seconds, ms) - SHOP_TZ_OFFSET_MS);
+}
+
+// "YYYY-MM-DD" yoki "YYYY-MM-DDT12:00:00" — kalendar sana (vaqt mintaqasiga bog'liq emas).
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ]12:00:00(?:\.\d+)?)?$/;
+function dateOnlyParts(value: string | number | Date): { y: number; m: number; d: number } | null {
+  if (typeof value !== 'string') return null;
+  const m = DATE_ONLY_RE.exec(value.trim());
+  if (!m) return null;
+  return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+}
+
+function displayParts(value: string | number | Date): ShopDateParts | null {
+  const only = dateOnlyParts(value);
+  if (only) {
+    return {
+      ...only,
+      weekday: new Date(Date.UTC(only.y, only.m - 1, only.d)).getUTCDay(),
+      hours: 0,
+      minutes: 0,
+    };
+  }
   const d = toDate(value);
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  if (Number.isNaN(d.getTime())) return null;
+  return shopParts(d);
+}
+
+export function localDateKey(value: string | number | Date): string {
+  const p = displayParts(value);
+  if (!p) return '';
+  return `${p.y}-${pad2(p.m)}-${pad2(p.d)}`;
+}
+
+/** Do'kon vaqti bo'yicha oy kaliti: "YYYY-MM". */
+export function shopMonthKey(value: string | number | Date): string {
+  const p = displayParts(value);
+  if (!p) return '';
+  return `${p.y}-${pad2(p.m)}`;
 }
 
 export function formatDate(value: string | number | Date): string {
-  const d = toDate(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${d.getDate()} ${MONTHS_BY_LANG[currentLang][d.getMonth()]} ${d.getFullYear()}`;
+  const p = displayParts(value);
+  if (!p) return '—';
+  return `${p.d} ${MONTHS_BY_LANG[currentLang][p.m - 1]} ${p.y}`;
 }
 
 export function formatDateShort(value: string | number | Date): string {
-  const d = toDate(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const p = displayParts(value);
+  if (!p) return '—';
+  return `${pad2(p.d)}.${pad2(p.m)}.${p.y}`;
 }
 
 export function formatDateTime(value: string | number | Date): string {
-  const d = toDate(value);
-  if (Number.isNaN(d.getTime())) return '—';
-  return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const p = displayParts(value);
+  if (!p) return '—';
+  return `${pad2(p.d)}.${pad2(p.m)}.${p.y} ${pad2(p.hours)}:${pad2(p.minutes)}`;
 }
 
 export function formatTime(value: string | number | Date): string {
-  const d = toDate(value);
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const p = displayParts(value);
+  if (!p) return '—';
+  return `${pad2(p.hours)}:${pad2(p.minutes)}`;
 }
 
 export function formatLongDate(value: string | number | Date): string {
-  const d = toDate(value);
-  const wd = WEEKDAYS_BY_LANG[currentLang][d.getDay()].toLowerCase();
-  return `${wd}, ${d.getDate()} ${MONTHS_BY_LANG[currentLang][d.getMonth()]} ${d.getFullYear()}`;
+  const p = displayParts(value);
+  if (!p) return '—';
+  const wd = WEEKDAYS_BY_LANG[currentLang][p.weekday].toLowerCase();
+  return `${wd}, ${p.d} ${MONTHS_BY_LANG[currentLang][p.m - 1]} ${p.y}`;
 }
 
 export function weekdayShort(value: string | number | Date): string {
-  return WEEKDAYS_SHORT_BY_LANG[currentLang][toDate(value).getDay()];
+  const p = displayParts(value);
+  if (!p) return '';
+  return WEEKDAYS_SHORT_BY_LANG[currentLang][p.weekday];
 }
 
 export function startOfDay(value: string | number | Date): Date {
-  const d = new Date(toDate(value));
-  d.setHours(0, 0, 0, 0);
-  return d;
+  const p = displayParts(value);
+  if (!p) return new Date(NaN);
+  return shopDate(p.y, p.m, p.d);
 }
 
 export function endOfDay(value: string | number | Date): Date {
-  const d = new Date(toDate(value));
-  d.setHours(23, 59, 59, 999);
-  return d;
+  const p = displayParts(value);
+  if (!p) return new Date(NaN);
+  return shopDate(p.y, p.m, p.d, 23, 59, 59, 999);
 }
 
 export function addDays(value: string | number | Date, days: number): Date {
-  const d = new Date(toDate(value));
-  d.setDate(d.getDate() + days);
-  return d;
+  return new Date(toDate(value).getTime() + days * 86400000);
 }
 
 export function startOfWeek(value: string | number | Date): Date {
-  const d = startOfDay(value);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return d;
+  const p = displayParts(value);
+  if (!p) return new Date(NaN);
+  const diff = p.weekday === 0 ? -6 : 1 - p.weekday;
+  return shopDate(p.y, p.m, p.d + diff);
 }
 
 export function startOfMonth(value: string | number | Date): Date {
-  const d = startOfDay(value);
-  d.setDate(1);
-  return d;
+  const p = displayParts(value);
+  if (!p) return new Date(NaN);
+  return shopDate(p.y, p.m, 1);
 }
 
 export type PeriodKey = 'today' | 'week' | 'month' | '30d' | 'all' | 'custom';
@@ -182,8 +245,8 @@ export function getPeriodRange(period: PeriodKey, now = new Date(), customFrom?:
       label = currentLang === 'ru' ? 'Последние 30 дней' : currentLang === 'en' ? 'Last 30 days' : 'Oxirgi 30 kun';
       break;
     case 'custom': {
-      from = customFrom ? startOfDay(new Date(`${customFrom}T00:00:00`)) : startOfMonth(now);
-      to = customTo ? endOfDay(new Date(`${customTo}T00:00:00`)) : endOfDay(now);
+      from = customFrom ? startOfDay(customFrom) : startOfMonth(now);
+      to = customTo ? endOfDay(customTo) : endOfDay(now);
       if (from.getTime() > to.getTime()) {
         const tmp = from;
         from = startOfDay(to);
@@ -194,7 +257,7 @@ export function getPeriodRange(period: PeriodKey, now = new Date(), customFrom?:
     }
     case 'all':
     default:
-      from = new Date(2000, 0, 1, 0, 0, 0, 0);
+      from = new Date('2000-01-01T00:00:00+05:00');
       label = currentLang === 'ru' ? 'Всё' : currentLang === 'en' ? 'All' : 'Barchasi';
       break;
   }
@@ -235,8 +298,7 @@ export function generateEan13(): string {
 }
 
 export function receiptNumber(): string {
-  const d = new Date();
-  const datePart = `${String(d.getFullYear()).slice(2)}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+  const datePart = localDateKey(new Date()).slice(2).replace(/-/g, '');
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let rand = '';
   for (let i = 0; i < 5; i++) rand += chars[Math.floor(Math.random() * chars.length)];

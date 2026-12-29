@@ -30,11 +30,13 @@ import {
   localDateKey,
   pad2,
   round2,
+  shopMonthKey,
+  shopParts,
   startOfDay,
   startOfMonth,
   type PeriodKey,
 } from '../lib/utils';
-import { summarizeSales, type SalesSummary } from '../lib/reporting';
+import { netItemAmounts, summarizeSales, type SalesSummary } from '../lib/reporting';
 import { EmptyState, PageHeader, PaymentMethodBadge, SectionTitle, StatCard } from '../components/UI';
 import { ReceiptModal } from '../components/ReceiptModal';
 
@@ -101,7 +103,7 @@ export function ReportsPage() {
 
   const range = useMemo(
     () => getPeriodRange(period, now, customFrom, customTo),
-    [period, customFrom, customTo, now.getDate(), now.getMonth(), now.getFullYear()]
+    [period, customFrom, customTo, todayKey]
   );
 
   const allSales = useMemo(
@@ -140,9 +142,9 @@ export function ReportsPage() {
       { label: 'Bu hafta', ...make('week') },
       { label: 'Bu oy', ...make('month') },
     ];
-  }, [allSales, allExpenses, data.saleItems, now.getDate(), now.getMonth(), now.getFullYear()]);
+  }, [allSales, allExpenses, data.saleItems, todayKey]);
 
-  // Grafik uchun kunlik yoki oylik bo'laklar.
+  // Grafik uchun kunlik yoki oylik bo'laklar (do'kon vaqti, Toshkent bo'yicha).
   const buckets = useMemo<Bucket[]>(() => {
     const end = startOfDay(range.to);
     const start = startOfDay(range.from);
@@ -152,42 +154,57 @@ export function ReportsPage() {
       for (let i = 0; i < days; i++) {
         const d = addDays(start, i);
         const key = localDateKey(d);
+        const p = shopParts(d);
         const value = allSales.filter((s) => localDateKey(s.createdAt) === key).reduce((sum, s) => sum + s.total, 0);
-        out.push({ key, label: days > 14 ? String(d.getDate()) : `${d.getDate()}.${pad2(d.getMonth() + 1)}`, sub: formatDateShort(d), value: round2(value) });
+        out.push({ key, label: days > 14 ? String(p.d) : `${pad2(p.d)}.${pad2(p.m)}`, sub: formatDateShort(d), value: round2(value) });
       }
       return out;
     }
     // Oylik ko'rinish (uzoq davr yoki "Barchasi").
-    let firstMonth: Date;
+    const endMonth = shopMonthKey(range.to);
+    const [endY, endM] = endMonth.split('-').map(Number);
+    let firstY: number;
+    let firstM: number;
     if (period === 'all') {
       if (allSales.length === 0) return [];
       const earliest = allSales.reduce((min, s) => (s.createdAt < min ? s.createdAt : min), allSales[0].createdAt);
-      const e = new Date(earliest);
-      firstMonth = new Date(e.getFullYear(), e.getMonth(), 1);
-      const earliestMonth = firstMonth;
-      const monthsBetween = (end.getFullYear() - earliestMonth.getFullYear()) * 12 + (end.getMonth() - earliestMonth.getMonth()) + 1;
-      if (monthsBetween > 24) firstMonth = new Date(end.getFullYear(), end.getMonth() - 23, 1);
+      const ep = shopParts(earliest);
+      firstY = ep.y;
+      firstM = ep.m;
     } else {
-      firstMonth = new Date(start.getFullYear(), start.getMonth(), 1);
-      const monthsBetween = (end.getFullYear() - firstMonth.getFullYear()) * 12 + (end.getMonth() - firstMonth.getMonth()) + 1;
-      if (monthsBetween > 24) firstMonth = new Date(end.getFullYear(), end.getMonth() - 23, 1);
+      const sp = shopParts(range.from);
+      firstY = sp.y;
+      firstM = sp.m;
+    }
+    const monthsBetween = (endY - firstY) * 12 + (endM - firstM) + 1;
+    if (monthsBetween > 24) {
+      firstY = endY;
+      firstM = endM - 23;
+      while (firstM <= 0) {
+        firstM += 12;
+        firstY -= 1;
+      }
     }
     const out: Bucket[] = [];
-    const cursor = new Date(firstMonth);
-    while (cursor.getTime() <= end.getTime()) {
-      const y = cursor.getFullYear();
-      const m = cursor.getMonth();
+    let y = firstY;
+    let m = firstM;
+    while (y < endY || (y === endY && m <= endM)) {
+      const key = `${y}-${pad2(m)}`;
       const value = allSales
-        .filter((s) => {
-          const d = new Date(s.createdAt);
-          return d.getFullYear() === y && d.getMonth() === m;
-        })
+        .filter((s) => shopMonthKey(s.createdAt) === key)
         .reduce((sum, s) => sum + s.total, 0);
-      out.push({ key: `${y}-${pad2(m + 1)}`, label: `${MONTH_SHORT[m]}${y !== now.getFullYear() ? ` ${String(y).slice(2)}` : ''}`, sub: `${MONTH_SHORT[m]} ${y}`, value: round2(value) });
-      cursor.setMonth(cursor.getMonth() + 1);
+      out.push({ key, label: `${MONTH_SHORT[m - 1]}${y !== endY ? ` ${String(y).slice(2)}` : ''}`, sub: `${MONTH_SHORT[m - 1]} ${y}`, value: round2(value) });
+      m += 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      }
     }
     return out;
   }, [range, allSales, period]);
+
+  // Chegirma mahsulotlarga taqsimlanadi: tushum va foyda sof (chegirmadan keyingi) summadan hisoblanadi.
+  const netItemMap = useMemo(() => netItemAmounts(periodSales, data.saleItems), [periodSales, data.saleItems]);
 
   const topProducts = useMemo(() => {
     const map = new Map<string, { productId: string; name: string; qty: number; revenue: number; cost: number }>();
@@ -195,7 +212,7 @@ export function ReportsPage() {
       if (!periodIds.has(it.saleId)) continue;
       const cur = map.get(it.productId) ?? { productId: it.productId, name: it.productName, qty: 0, revenue: 0, cost: 0 };
       cur.qty += it.quantity;
-      cur.revenue += it.lineTotal;
+      cur.revenue += netItemMap.get(it.id) ?? it.lineTotal;
       cur.cost += it.unitCost * it.quantity;
       cur.name = it.productName;
       map.set(it.productId, cur);
@@ -204,7 +221,7 @@ export function ReportsPage() {
       .map((p) => ({ ...p, profit: round2(p.revenue - p.cost), revenue: round2(p.revenue), cost: round2(p.cost) }))
       .sort((a, b) => b.qty - a.qty || b.revenue - a.revenue)
       .slice(0, 8);
-  }, [data.saleItems, periodIds]);
+  }, [data.saleItems, periodIds, netItemMap]);
 
   const paymentBreakdown = useMemo(() => {
     const totals: Record<string, number> = { cash: 0, card: 0, mixed: 0 };

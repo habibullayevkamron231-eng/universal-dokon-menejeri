@@ -31,7 +31,7 @@ export function MySalesPage() {
     [data.sales, user?.id]
   );
 
-  const range = useMemo(() => getPeriodRange(period, now), [period, now.getDate(), now.getMonth(), now.getFullYear()]);
+  const range = useMemo(() => getPeriodRange(period, now), [period, todayKey]);
   const todaySales = mySales.filter((s) => localDateKey(s.createdAt) === todayKey);
   const todayTotal = todaySales.reduce((sum, s) => sum + s.total, 0);
   const allTotal = mySales.reduce((sum, s) => sum + s.total, 0);
@@ -78,7 +78,7 @@ export function MySalesPage() {
         </select>
       </div>
 
-      <div className="result-info"><span><strong>{filtered.length}</strong> ta savdo topildi</span></div>
+      <div className="result-info"><span><strong>{`${filtered.length} ta savdo topildi`}</strong></span></div>
 
       {filtered.length === 0 ? (
         <div className="card">

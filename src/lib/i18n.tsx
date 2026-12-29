@@ -500,7 +500,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       if (orig === undefined) {
         orig = cur;
         textOriginals.set(node, orig);
-      } else if (cur !== orig && cur !== translateText(lang, orig)) {
+      } else if (
+        cur !== orig &&
+        cur !== translateText(lang, orig) &&
+        // Boshqa tilga qilingan eski tarjimani yangi asl matn deb qabul qilmaymiz.
+        cur !== translateText('ru', orig) &&
+        cur !== translateText('en', orig)
+      ) {
         // React asl matnni yangiladi — uni yangi asl matn sifatida qabul qilamiz.
         orig = cur;
         textOriginals.set(node, orig);
@@ -527,7 +533,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         if (orig === undefined) {
           orig = rawVal;
           saved[attr] = orig;
-        } else if (rawVal !== orig && rawVal !== translateText(lang, orig)) {
+        } else if (
+          rawVal !== orig &&
+          rawVal !== translateText(lang, orig) &&
+          rawVal !== translateText('ru', orig) &&
+          rawVal !== translateText('en', orig)
+        ) {
           orig = rawVal;
           saved[attr] = orig;
         }
@@ -537,8 +548,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     };
 
     let scheduled = false;
+    let rafId = 0;
     const run = () => {
       scheduled = false;
+      rafId = 0;
       const root = document.body;
       if (!root) return;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -554,7 +567,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const schedule = () => {
       if (scheduled) return;
       scheduled = true;
-      window.requestAnimationFrame(run);
+      rafId = window.requestAnimationFrame(run);
     };
 
     run();
@@ -566,7 +579,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       attributes: true,
       attributeFilter: [...ATTRS],
     });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // Til almashganda eski rejaga rejalashtirilgan tarjima ishlamasin.
+      if (rafId) window.cancelAnimationFrame(rafId);
+      scheduled = false;
+      rafId = 0;
+    };
   }, [lang]);
 
   const value = useMemo<I18nValue>(

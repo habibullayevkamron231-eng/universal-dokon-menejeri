@@ -35,11 +35,12 @@ import {
   formatTime,
   inPeriod,
   localDateKey,
+  shopParts,
   startOfDay,
   startOfMonth,
   weekdayShort,
 } from '../lib/utils';
-import { summarizeSales } from '../lib/reporting';
+import { netItemAmounts, summarizeSales } from '../lib/reporting';
 import { EmptyState, PageHeader, PaymentMethodBadge, ProductImage, SectionTitle, StatCard, StockBadge } from '../components/UI';
 import { ReceiptModal } from '../components/ReceiptModal';
 
@@ -74,7 +75,7 @@ function SevenDayChart({ sales }: { sales: Sale[] }) {
               </div>
               <span className={`bar-label ${isToday ? 'today' : ''}`}>
                 {weekdayShort(d)}
-                <small>{d.getDate()}</small>
+                <small>{shopParts(d).d}</small>
               </span>
             </div>
           );
@@ -208,7 +209,8 @@ export function DashboardPage() {
   }, []);
 
   const now = new Date();
-  const todayRange = useMemo(() => ({ from: startOfDay(now), to: endOfDay(now), fromKey: '', toKey: '', fromIso: '', toIso: '', label: 'Bugun' }), [now.getHours(), now.getDate()]);
+  const todayStr = localDateKey(now);
+  const todayRange = useMemo(() => ({ from: startOfDay(now), to: endOfDay(now), fromKey: '', toKey: '', fromIso: '', toIso: '', label: 'Bugun' }), [todayStr]);
 
   const activeProducts = useMemo(() => data.products.filter((p) => !p.deletedAt), [data.products]);
   const sales = useMemo(() => data.sales.filter((s) => !s.deletedAt).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), [data.sales]);
@@ -218,7 +220,6 @@ export function DashboardPage() {
   );
   const mySales = useMemo(() => (user ? sales.filter((s) => s.cashierId === user.id) : []), [sales, user]);
 
-  const todayStr = localDateKey(now);
   const todaySalesAll = sales.filter((s) => localDateKey(s.createdAt) === todayStr);
   const todaySalesMine = mySales.filter((s) => localDateKey(s.createdAt) === todayStr);
   const todayExpenses = data.expenses.filter((e) => !e.deletedAt && e.expenseDate === todayStr).reduce((sum, e) => sum + e.amount, 0);
@@ -234,21 +235,23 @@ export function DashboardPage() {
     const to = endOfDay(now);
     return { from, to, fromKey: '', toKey: '', fromIso: '', toIso: '', label: 'Bu oy' };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now.getMonth(), now.getFullYear(), now.getDate()]);
+  }, [todayStr]);
   const monthSales = sales.filter((s) => inPeriod(s.createdAt, monthRange));
-  const monthIds = new Set(monthSales.map((s) => s.id));
+  const monthIds = useMemo(() => new Set(monthSales.map((s) => s.id)), [monthSales]);
+  // Chegirma mahsulotlarga taqsimlanadi: tushum sof summadan hisoblanadi.
+  const netItemMap = useMemo(() => netItemAmounts(monthSales, data.saleItems), [monthSales, data.saleItems]);
   const topProducts = useMemo(() => {
     const map = new Map<string, { name: string; qty: number; revenue: number }>();
     for (const it of data.saleItems) {
       if (!monthIds.has(it.saleId)) continue;
       const cur = map.get(it.productId) ?? { name: it.productName, qty: 0, revenue: 0 };
       cur.qty += it.quantity;
-      cur.revenue += it.lineTotal;
+      cur.revenue += netItemMap.get(it.id) ?? it.lineTotal;
       cur.name = it.productName;
       map.set(it.productId, cur);
     }
     return [...map.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 5);
-  }, [data.saleItems, monthSales]);
+  }, [data.saleItems, monthIds, netItemMap]);
 
   if (!user) return null;
 

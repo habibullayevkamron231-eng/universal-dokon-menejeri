@@ -45,7 +45,7 @@ import {
 
 const app = new Hono<AppEnv>();
 const nowIso = () => new Date().toISOString();
-const PUBLIC_PATHS = new Set(['/api/health', '/api/auth/login', '/api/auth/logout', '/api/auth/register']);
+const PUBLIC_PATHS = new Set(['/api/health', '/api/public/contact', '/api/auth/login', '/api/auth/logout', '/api/auth/register']);
 
 // Xavfsizlik sarlavhalari: saytni boshqa sayt ichida ochish, skript qo'shish va ma'lumotni tashqariga chiqarishni cheklaydi.
 const SECURITY_HEADERS: Record<string, string> = {
@@ -124,6 +124,50 @@ app.use('/api/*', async (c, next) => {
 });
 
 app.get('/api/health', (c) => c.json({ ok: true, time: nowIso(), app: 'universal-dokon-menejeri' }));
+
+// Parolni unutgan xodim uchun administrator aloqasi (ochiq, faqat aloqa va do'kon nomi).
+app.get('/api/public/contact', async (c) => {
+  const db = c.env.DB;
+  const username = String(c.req.query('username') ?? '').trim().toLowerCase();
+  let contact = '';
+  let storeName = '';
+
+  if (username) {
+    const emp = await db
+      .prepare('SELECT storeId FROM employees WHERE username = ? COLLATE NOCASE AND deletedAt IS NULL')
+      .bind(username)
+      .first<{ storeId: string }>();
+    if (emp) {
+      const row = await db.prepare('SELECT * FROM settings WHERE storeId = ?').bind(emp.storeId).first<Record<string, unknown>>();
+      const s = parseSettingsRow(row);
+      contact = (s.adminContact || s.phone || '').trim();
+      storeName = s.storeName;
+    }
+  }
+
+  if (!contact) {
+    // Login hali kiritilmagan bo'lsa: administrator aloqasi kiritilgan do'konni ko'rsatamiz.
+    const rows = await db.prepare('SELECT * FROM settings').all<Record<string, unknown>>();
+    const settingsRows = rows.results ?? [];
+    const stores = await db.prepare('SELECT COUNT(*) AS n FROM stores').first<{ n: number }>();
+    const storeCount = Number(stores?.n ?? 0);
+    for (const row of settingsRows) {
+      const s = parseSettingsRow(row);
+      if ((s.adminContact || '').trim()) {
+        contact = s.adminContact!.trim();
+        storeName = s.storeName;
+        break;
+      }
+    }
+    if (!contact && storeCount === 1 && settingsRows.length === 1) {
+      const s = parseSettingsRow(settingsRows[0]);
+      contact = (s.phone || '').trim();
+      storeName = s.storeName;
+    }
+  }
+
+  return c.json({ contact, storeName });
+});
 
 // ---------- AUTH ----------
 
@@ -543,6 +587,7 @@ app.put('/api/settings', async (c) => {
     address: String(body.address ?? '').trim().slice(0, 300),
     phone: String(body.phone ?? '').trim().slice(0, 40),
     receiptFooter: String(body.receiptFooter ?? '').trim().slice(0, 300),
+    adminContact: String(body.adminContact ?? current.adminContact ?? '').trim().slice(0, 80),
     updatedAt: now,
   };
   const data = JSON.stringify({
@@ -550,6 +595,7 @@ app.put('/api/settings', async (c) => {
     address: next.address,
     phone: next.phone,
     receiptFooter: next.receiptFooter,
+    adminContact: next.adminContact ?? '',
   });
   await db.batch([
     db

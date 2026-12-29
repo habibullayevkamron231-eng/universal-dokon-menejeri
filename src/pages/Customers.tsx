@@ -165,7 +165,7 @@ export function CustomersPage() {
         </div>
       </div>
 
-      <div className="result-info"><span><strong>{filtered.length}</strong> ta mijoz</span></div>
+      <div className="result-info"><span><strong>{`${filtered.length} ta mijoz`}</strong></span></div>
 
       {customers.length === 0 ? (
         <div className="card">

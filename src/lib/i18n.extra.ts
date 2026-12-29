@@ -426,4 +426,16 @@ export const D2: Record<string, readonly [ru: string, en: string]> = {
   "Telegram o'chirildi": ['Telegram отключён', 'Telegram disconnected'],
   'Telegram hisoboti yuborildi': ['Отчёт в Telegram отправлен', 'Telegram report sent'],
   'Android ilovasi (APK) v2.0.0 — yuklab olish': ['Android-приложение (APK) v2.0.0 — скачать', 'Android app (APK) v2.0.0 — download'],
+
+  // Chek va qo'shimcha tarjimalar
+  'Mahsulot x': ['Товар x', 'Product x'],
+  'Mahsulot y': ['Товар y', 'Product y'],
+  'JAMI': ['ИТОГО', 'TOTAL'],
+  'JAMI:': ['ИТОГО:', 'TOTAL:'],
+  'Xaridingiz uchun rahmat!': ['Спасибо за покупку!', 'Thank you for your purchase!'],
+  'Zaxira faylini tanlash': ['Выбрать файл резервной копии', 'Choose backup file'],
+  'Chiqilmoqda...': ['Выход...', 'Signing out...'],
+  'Administrator aloqasi:': ['Контакт администратора:', 'Administrator contact:'],
+  'Administrator aloqasi (telefon yoki Telegram)': ['Контакт администратора (телефон или Telegram)', 'Administrator contact (phone or Telegram)'],
+  "Parolni unutgan xodimlar kirish sahifasida shu aloqani ko'radi.": ['Сотрудники, забывшие пароль, увидят этот контакт на странице входа.', 'Employees who forgot their password see this contact on the sign-in page.'],
 };

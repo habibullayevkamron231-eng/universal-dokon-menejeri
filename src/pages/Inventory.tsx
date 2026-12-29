@@ -295,7 +295,7 @@ export function InventoryPage() {
           </div>
 
           <div className="result-info">
-            <span><strong>{filteredStock.length}</strong> ta mahsulot</span>
+            <span><strong>{`${filteredStock.length} ta mahsulot`}</strong></span>
           </div>
 
           {products.length === 0 ? (
@@ -381,7 +381,7 @@ export function InventoryPage() {
             </select>
           </div>
 
-          <div className="result-info"><span><strong>{filteredHistory.length}</strong> ta harakat topildi</span></div>
+          <div className="result-info"><span><strong>{`${filteredHistory.length} ta harakat topildi`}</strong></span></div>
 
           {filteredHistory.length === 0 ? (
             <div className="card">

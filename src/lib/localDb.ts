@@ -233,7 +233,7 @@ export async function saveLocalBackup(data: Dataset): Promise<LocalBackup | null
     const backup: LocalBackup = {
       id: `bk-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
       createdAt: now.toISOString(),
-      label: `${now.toISOString().slice(0, 10)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+      label: new Date(now.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 16).replace('T', ' '),
       data: snapshot,
     };
     await db.put('backups', backup);

@@ -159,6 +159,8 @@ export interface Settings {
   address: string;
   phone: string;
   receiptFooter: string;
+  /** Parolni unutgan xodimlar kirish sahifasida ko'radigan administrator aloqasi (telefon yoki Telegram). */
+  adminContact?: string;
   updatedAt: string;
 }
 

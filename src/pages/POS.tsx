@@ -424,6 +424,7 @@ export function PosPage() {
 
   return (
     <div className="page-stack pos-page">
+      <h1 className="sr-only">Savdo kassasi</h1>
       <div className="pos-layout">
         {/* Mahsulotlar paneli */}
         <div className="card pos-products">
@@ -443,8 +444,14 @@ export function PosPage() {
                 </button>
               )}
             </form>
-            <button type="button" className="btn btn-primary pos-scan-btn" onClick={() => setScanOpen(true)}>
-              <ScanLine size={19} /> <span>Skanerlash</span>
+            <button
+              type="button"
+              className="btn btn-primary pos-scan-btn"
+              onClick={() => setScanOpen(true)}
+              aria-label="Shtrix-kodni skanerlash"
+              title="Shtrix-kodni skanerlash"
+            >
+              <ScanLine size={19} aria-hidden="true" /> <span>Skanerlash</span>
             </button>
           </div>
           <p className="pos-search-hint">Shtrix-kodni kiritib Enter tugmasini bossangiz ham mahsulot savatchaga qo'shiladi.</p>

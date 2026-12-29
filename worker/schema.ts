@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS = {
   address: '',
   phone: '',
   receiptFooter: 'Xaridingiz uchun rahmat! Yana kelib turing.',
+  adminContact: '',
 };
 
 // sales jadvali chek raqamini do'kon ichida takrorlanmasligi uchun (storeId, receiptNo) indeksi ishlatiladi.

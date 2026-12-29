@@ -38,6 +38,7 @@ export function SettingsPage() {
   const [address, setAddress] = useState(data.settings.address);
   const [phone, setPhone] = useState(data.settings.phone);
   const [receiptFooter, setReceiptFooter] = useState(data.settings.receiptFooter);
+  const [adminContact, setAdminContact] = useState(data.settings.adminContact ?? '');
   const [settingsError, setSettingsError] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -81,7 +82,8 @@ export function SettingsPage() {
     setAddress(data.settings.address);
     setPhone(data.settings.phone);
     setReceiptFooter(data.settings.receiptFooter);
-  }, [data.settings.updatedAt, data.settings.storeName, data.settings.address, data.settings.phone, data.settings.receiptFooter]);
+    setAdminContact(data.settings.adminContact ?? '');
+  }, [data.settings.updatedAt, data.settings.storeName, data.settings.address, data.settings.phone, data.settings.receiptFooter, data.settings.adminContact]);
 
   useEffect(() => {
     void getMeta<number | null>('lastBackupAt', null).then((v) => setLastBackupAt(v ?? null));
@@ -219,7 +221,13 @@ export function SettingsPage() {
     try {
       await api('/api/settings', {
         method: 'PUT',
-        body: { storeName: storeName.trim(), address: address.trim(), phone: phone.trim(), receiptFooter: receiptFooter.trim() },
+        body: {
+          storeName: storeName.trim(),
+          address: address.trim(),
+          phone: phone.trim(),
+          receiptFooter: receiptFooter.trim(),
+          adminContact: adminContact.trim(),
+        },
       });
       await syncNow(false);
       await reloadLocal();
@@ -383,6 +391,17 @@ export function SettingsPage() {
                   <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Shahar, ko'cha, uy" maxLength={300} />
                 </label>
                 <label className="field field-span-2">
+                  <span>Administrator aloqasi (telefon yoki Telegram)</span>
+                  <input
+                    className="input"
+                    value={adminContact}
+                    onChange={(e) => setAdminContact(e.target.value)}
+                    placeholder="+998 90 123 45 67 yoki @admin"
+                    maxLength={80}
+                  />
+                  <small className="field-hint">Parolni unutgan xodimlar kirish sahifasida shu aloqani ko'radi.</small>
+                </label>
+                <label className="field field-span-2">
                   <span>Chek oxiridagi matn</span>
                   <textarea className="input" rows={2} value={receiptFooter} onChange={(e) => setReceiptFooter(e.target.value)} placeholder="Xaridingiz uchun rahmat!" maxLength={300} />
                   <small className="field-hint">PDF chekning eng pastida chop etiladi.</small>
@@ -468,6 +487,7 @@ export function SettingsPage() {
               type="file"
               accept="application/json,.json"
               className="sr-only"
+              aria-label="Zaxira faylini tanlash"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
                 e.target.value = '';

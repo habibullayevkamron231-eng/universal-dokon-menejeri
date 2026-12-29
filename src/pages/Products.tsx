@@ -439,7 +439,7 @@ export function ProductsPage() {
       </div>
 
       <div className="result-info">
-        <span><strong>{filtered.length}</strong> ta mahsulot topildi</span>
+        <span><strong>{`${filtered.length} ta mahsulot topildi`}</strong></span>
         {(search || categoryFilter !== 'all' || stockFilter !== 'all') && (
           <button type="button" className="link-btn" onClick={() => { setSearch(''); setCategoryFilter('all'); setStockFilter('all'); }}>
             Filtrlarni tozalash

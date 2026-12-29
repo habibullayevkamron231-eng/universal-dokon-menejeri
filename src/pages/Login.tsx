@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   BarChart3,
@@ -31,6 +31,36 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [contact, setContact] = useState('');
+
+  // Parolni unutgan xodim uchun administrator aloqasini serverdan olamiz.
+  // Login kiritilganda o'sha xodimning do'koni aloqasi qaytariladi, aks holda do'konning umumiy aloqasi.
+  useEffect(() => {
+    if (mode !== 'login') return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const q = username.trim();
+      fetch(`/api/public/contact${q ? `?username=${encodeURIComponent(q)}` : ''}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res: { contact?: string } | null) => {
+          if (!cancelled) setContact(String(res?.contact ?? ''));
+        })
+        .catch(() => undefined);
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [username, mode]);
+
+  const contactHref = (value: string): string => {
+    const v = value.trim();
+    if (v.startsWith('@')) return `https://t.me/${v.slice(1)}`;
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/(^|\/)t\.me\//i.test(v)) return `https://${v.replace(/^https?:\/\//i, '')}`;
+    if (/^[+\d][\d\s\-()]{4,}$/.test(v)) return `tel:${v.replace(/[^\d+]/g, '')}`;
+    return '';
+  };
 
   const switchMode = (next: Mode) => {
     if (loading || next === mode) return;
@@ -318,6 +348,18 @@ export function LoginPage() {
               <p className="login-help">
                 Login yoki parolni eslay olmayapsizmi? Administrator bilan bog'laning.
               </p>
+              {contact && (
+                <p className="login-help login-contact">
+                  Administrator aloqasi:{' '}
+                  {contactHref(contact) ? (
+                    <a href={contactHref(contact)} target="_blank" rel="noopener noreferrer">
+                      <strong>{contact}</strong>
+                    </a>
+                  ) : (
+                    <strong>{contact}</strong>
+                  )}
+                </p>
+              )}
               <a className="android-download" href="/downloads/universal-dokon-menejeri-2.0.0.apk" download>
                 <Smartphone size={16} /> Android ilovasi (APK) v2.0.0 — yuklab olish
               </a>

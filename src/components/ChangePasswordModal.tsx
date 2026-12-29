@@ -1,31 +1,49 @@
 import { useState } from 'react';
-import { KeyRound, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, Eye, EyeOff, LogOut } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ApiError, api } from '../lib/auth';
 import { Modal } from './Modal';
 
 export function ChangePasswordModal() {
-  const { passwordDialogOpen, setPasswordDialogOpen, updateCurrentUser, toast, user } = useApp();
+  const { passwordDialogOpen, setPasswordDialogOpen, updateCurrentUser, toast, user, logout } = useApp();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   if (!passwordDialogOpen) return null;
 
   // Boshlang'ich parol hali o'zgartirilmagan bo'lsa, oynani yopib bo'lmaydi.
   const forced = Boolean(user?.mustChangePassword);
 
-  const close = () => {
-    if (saving || forced) return;
+  const resetForm = () => {
     setCurrentPassword('');
     setNewPassword('');
     setConfirmPassword('');
     setError('');
     setShow(false);
+  };
+
+  const close = () => {
+    if (saving || forced) return;
+    resetForm();
     setPasswordDialogOpen(false);
+  };
+
+  // Majburiy parol almashtirish oynasidan ham hisobdan chiqish mumkin.
+  const handleLogout = async () => {
+    if (saving || loggingOut) return;
+    setLoggingOut(true);
+    resetForm();
+    setPasswordDialogOpen(false);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -118,12 +136,16 @@ export function ChangePasswordModal() {
         </label>
         {error && <div className="form-error">{error}</div>}
         <div className="modal-actions">
-          {!forced && (
+          {forced ? (
+            <button type="button" className="btn btn-outline" onClick={() => void handleLogout()} disabled={saving || loggingOut}>
+              <LogOut size={16} aria-hidden="true" /> {loggingOut ? 'Chiqilmoqda...' : 'Chiqish'}
+            </button>
+          ) : (
             <button type="button" className="btn btn-ghost" onClick={close} disabled={saving}>
               Bekor qilish
             </button>
           )}
-          <button type="submit" className="btn btn-primary" disabled={saving}>
+          <button type="submit" className="btn btn-primary" disabled={saving || loggingOut}>
             {saving ? 'Saqlanmoqda...' : "Parolni o'zgartirish"}
           </button>
         </div>

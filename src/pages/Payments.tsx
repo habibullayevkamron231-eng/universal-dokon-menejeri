@@ -128,7 +128,7 @@ export function PaymentsPage() {
 
   const now = new Date();
   const todayKey = localDateKey(now);
-  const range = useMemo(() => getPeriodRange(period, now), [period, now.getDate(), now.getMonth(), now.getFullYear()]);
+  const range = useMemo(() => getPeriodRange(period, now), [period, localDateKey(now)]);
 
   const payments = useMemo(
     () => data.payments.filter((p) => !p.deletedAt).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),

@@ -173,7 +173,7 @@ export function ExpensesPage() {
     [data.expenses]
   );
 
-  const range = useMemo(() => getPeriodRange(period, now), [period, now.getDate(), now.getMonth(), now.getFullYear()]);
+  const range = useMemo(() => getPeriodRange(period, now), [period, todayKey]);
   const periodExpenses = useMemo(() => expenses.filter((e) => inDateKeyPeriod(e.expenseDate, range)), [expenses, range]);
   const periodTotal = periodExpenses.reduce((sum, e) => sum + e.amount, 0);
   const todayTotal = expenses.filter((e) => e.expenseDate === todayKey).reduce((sum, e) => sum + e.amount, 0);
