@@ -81,7 +81,7 @@ Eslatma: bot guruhda bo'lsa, uni guruhga qo'shib, xabar yuborish huquqini bering
 
 ```bash
 cd android
-ANDROID_HOME=$HOME/Android/Sdk JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./build-apk.sh
+ANDROID_SDK_ROOT=$HOME/Android/Sdk JAVA_HOME=/usr/lib/jvm/java-17-openjdk ./build-apk.sh
 ```
 
 Skript:
@@ -89,7 +89,7 @@ Skript:
 1. `npm run build` natijasini `android/assets/www` ga nusxalaydi,
 2. `aapt2`, `javac`, `d8`, `zipalign`, `apksigner` orqali APK yig'adi,
 3. imzolash uchun `android/keystore/keystore.properties` va `.jks` faylini ishlatadi,
-4. tayyor APK ni `public/downloads/universal-dokon-menejeri.apk` ga nusxalaydi.
+4. tayyor APK ni `public/downloads/universal-dokon-menejeri.apk` va `public/downloads/universal-dokon-menejeri-2.0.0.apk` ga nusxalaydi.
 
 Keystore repoga kiritilmaydi. Uni yo'qotsangiz, mavjud ilovani yangilab
 bo'lmaydi — yangi kalit bilan o'rnatish kerak bo'ladi.

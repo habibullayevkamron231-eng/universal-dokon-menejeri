@@ -318,8 +318,8 @@ export function LoginPage() {
               <p className="login-help">
                 Login yoki parolni eslay olmayapsizmi? Administrator bilan bog'laning.
               </p>
-              <a className="android-download" href="/downloads/universal-dokon-menejeri.apk" download>
-                <Smartphone size={16} /> Android ilovasi (APK) — yuklab olish
+              <a className="android-download" href="/downloads/universal-dokon-menejeri-2.0.0.apk" download>
+                <Smartphone size={16} /> Android ilovasi (APK) v2.0.0 — yuklab olish
               </a>
               <p className="login-help">Telefonga o'rnatish uchun yuklab oling.</p>
             </>

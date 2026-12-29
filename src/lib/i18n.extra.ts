@@ -425,4 +425,5 @@ export const D2: Record<string, readonly [ru: string, en: string]> = {
   "Telegram sozlamalari o'zgartirildi": ['Настройки Telegram изменены', 'Telegram settings changed'],
   "Telegram o'chirildi": ['Telegram отключён', 'Telegram disconnected'],
   'Telegram hisoboti yuborildi': ['Отчёт в Telegram отправлен', 'Telegram report sent'],
+  'Android ilovasi (APK) v2.0.0 — yuklab olish': ['Android-приложение (APK) v2.0.0 — скачать', 'Android app (APK) v2.0.0 — download'],
 };

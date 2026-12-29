@@ -11,8 +11,8 @@ BT="$SDK/build-tools/35.0.0"
 ANDROID_JAR="$SDK/platforms/android-35/android.jar"
 OUT="${OUT:-/tmp/android-build/out}"
 PKG="uz.universal.dokonmenejeri"
-VERSION_CODE="${VERSION_CODE:-3}"
-VERSION_NAME="${VERSION_NAME:-1.2.0}"
+VERSION_CODE="${VERSION_CODE:-20}"
+VERSION_NAME="${VERSION_NAME:-2.0.0}"
 
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -98,3 +98,13 @@ echo "[6/6] Tekshirish"
 "$BT/apksigner" verify --verbose --print-certs "$APK_OUT" | grep -E "Verifie|Signer #1 certificate (DN|SHA-256)"
 "$BT/aapt2" dump badging "$APK_OUT" | grep -E "^package:|^application-label:|^launchable-activity:|^uses-permission:" | head -12
 ls -lh "$APK_OUT"
+
+# Tayyor APK ni saytning yuklab olish bo'limiga joylaymiz.
+DOWNLOADS="$ROOT/../public/downloads"
+if [ -d "$DOWNLOADS" ]; then
+  cp "$APK_OUT" "$DOWNLOADS/universal-dokon-menejeri.apk"
+  cp "$APK_OUT" "$DOWNLOADS/universal-dokon-menejeri-$VERSION_NAME.apk"
+  echo "Yuklab olish uchun nusxalandi:"
+  ls -lh "$DOWNLOADS/universal-dokon-menejeri.apk" "$DOWNLOADS/universal-dokon-menejeri-$VERSION_NAME.apk"
+  sha256sum "$DOWNLOADS/universal-dokon-menejeri.apk"
+fi
